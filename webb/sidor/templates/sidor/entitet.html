@@ -75,7 +75,7 @@
       {% for n in namne %}<li><a href="{{ n.url }}">{{ n.namn }}</a>{% if n.tid %} <span class="antal">{{ n.tid }}</span>{% endif %}{% if n.beskrivning %} – {{ n.beskrivning }}{% endif %}</li>{% endfor %}
     </ul>
     {% if antal_namne > namne|length and namne_url %}
-    <a class="traff vidare" href="{{ namne_url }}">
+    <a class="traff vidare" href="{{ namne_url }}" rel="nofollow">
       <span class="meta">Samma som andra?</span>
       <span class="vidare-rubrik">Se alla {% if antal_namne >= 50 %}minst {% endif %}{{ antal_namne }} poster med namnet {{ entitet.namn }}</span>
     </a>

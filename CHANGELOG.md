@@ -7,6 +7,19 @@ versionerna [Semantic Versioning](https://semver.org/lang/sv/).
 
 ---
 
+## [Unreleased]
+
+### Tillagt
+
+- Webbplatsen har en `robots.txt` som stänger söksidans resultat för sökrobotar och ber dem
+  vänta fem sekunder mellan förfrågningarna. Källorna och registret får läsas som förut.
+
+### Ändrat
+
+- Söksidans filterlänkar (fasetter, tidslinje, platser, karta och bläddring) har
+  `rel="nofollow"`, och en sida med sökresultat har `noindex, nofollow`. Robotar som följde
+  varje kombination av år, plats och källsamling överbelastade söktjänsten.
+
 ## [1.11.2] — 2026-11-12
 
 ### Fixat

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titel %}{% if page and page.depth > 2 %}{{ page.title }} – {% endif %}Fornmed{% endblock %}</title>
-{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+{% block robots %}{% endblock %}{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
 <script src="{% static 'sidor/webb.js' %}"></script>
 <link rel="stylesheet" href="{% static 'grafisk_profil/profil.css' %}">
 <link rel="stylesheet" href="{% static 'sidor/webb.css' %}">

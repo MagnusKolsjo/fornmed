@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load static humanize wagtailcore_tags %}
 {% block titel %}{% if param.q %}Sök: {{ param.q }}{% elif sokt %}Sökresultat{% else %}{{ page.title }}{% endif %} – Fornmed{% endblock %}
+{% block robots %}{% if sokt %}<meta name="robots" content="noindex, nofollow">
+{% endif %}{% endblock %}
 {% block innehall %}
 <div class="sok{% if textkritik %} med-textkritik{% endif %}">
   <section class="sokpanel" aria-labelledby="sokrubrik">
@@ -68,7 +70,7 @@
           <span class="vaxel-text">Källkritisk hjälp</span>
           <span class="vaxel-lage" aria-hidden="true">{% if textkritik %}På{% else %}Av{% endif %}</span>
         </button>
-        <noscript><a class="vaxel-lank" href="{{ textkritik_vaxla_url }}">{% if textkritik %}Dölj{% else %}Visa{% endif %} källkritisk hjälp</a></noscript>
+        <noscript><a class="vaxel-lank" href="{{ textkritik_vaxla_url }}" rel="nofollow">{% if textkritik %}Dölj{% else %}Visa{% endif %} källkritisk hjälp</a></noscript>
         <p class="metadata" id="textkritik-hjalp">När källan skrevs, äldsta bevarade vittne och var den förvaras.</p>
       </div>
     </div>
@@ -80,7 +82,7 @@
       <section class="valda">
         <h3>Valda avgränsningar</h3>
         <ul class="aktiva">
-          {% for a in aktiva %}<li><a href="{{ a.url }}"><span class="dold">Ta bort </span>{{ a.namn }} <span aria-hidden="true">×</span></a></li>{% endfor %}
+          {% for a in aktiva %}<li><a href="{{ a.url }}" rel="nofollow"><span class="dold">Ta bort </span>{{ a.namn }} <span aria-hidden="true">×</span></a></li>{% endfor %}
         </ul>
       </section>
       {% endif %}
@@ -88,7 +90,7 @@
       <section>
         <h3>{{ grupp.rubrik }}</h3>
         <ul>
-          {% for v in grupp.varden %}<li><a href="{{ v.url }}"{% if v.vald %} aria-current="true"{% endif %}><span>{{ v.namn }}</span> <span class="antal">{{ v.antal|intcomma }}<span class="dold"> träff{{ v.antal|pluralize:"ar" }}</span></span></a></li>{% endfor %}
+          {% for v in grupp.varden %}<li><a href="{{ v.url }}" rel="nofollow"{% if v.vald %} aria-current="true"{% endif %}><span>{{ v.namn }}</span> <span class="antal">{{ v.antal|intcomma }}<span class="dold"> träff{{ v.antal|pluralize:"ar" }}</span></span></a></li>{% endfor %}
         </ul>
       </section>
       {% endfor %}
@@ -109,7 +111,7 @@
         {% if tidslinje %}
         <h3 class="dold">Tidslinje</h3>
         <div class="tidslinje">
-          {% for s in tidslinje %}<a class="stapel{% if s.sekel %} sekel{% endif %}" href="{{ s.url }}" aria-label="{{ s.decennium }}–{{ s.till }}: {{ s.antal|intcomma }} träff{{ s.antal|pluralize:'ar' }}"><span class="stapel-yta h{{ s.hojd }}"></span>{% if s.sekel %}<span class="stapel-ar" aria-hidden="true">{{ s.decennium }}</span>{% endif %}</a>{% endfor %}
+          {% for s in tidslinje %}<a class="stapel{% if s.sekel %} sekel{% endif %}" href="{{ s.url }}" rel="nofollow" aria-label="{{ s.decennium }}–{{ s.till }}: {{ s.antal|intcomma }} träff{{ s.antal|pluralize:'ar' }}"><span class="stapel-yta h{{ s.hojd }}"></span>{% if s.sekel %}<span class="stapel-ar" aria-hidden="true">{{ s.decennium }}</span>{% endif %}</a>{% endfor %}
         </div>
         <p class="metadata">Antal träffar per decennium. En träff räknas i varje decennium som dess datering spänner över. Klicka på ett decennium för att avgränsa, eller ange år under Avgränsa sökningen.</p>
         {% endif %}
@@ -125,7 +127,7 @@
           {% if t.text %}<p class="traff-text"{% if t.lang %} lang="{{ t.lang }}"{% endif %}>{{ t.text|truncatechars:320 }}</p>{% endif %}
           {% if t.platser or t.ogranskad or t.bedomningar %}
           <div class="fot">
-            {% if t.platser %}<span class="platser"><span class="dold">Plats: </span>{% for p in t.platser %}<a href="{{ p.url }}">{{ p.text }}</a>{% if p.roll != "händelse" and p.roll != "läge" %} ({{ p.roll }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</span>{% endif %}
+            {% if t.platser %}<span class="platser"><span class="dold">Plats: </span>{% for p in t.platser %}<a href="{{ p.url }}" rel="nofollow">{{ p.text }}</a>{% if p.roll != "händelse" and p.roll != "läge" %} ({{ p.roll }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</span>{% endif %}
             {% for p in t.platser %}{% if p.osaker %}<span class="tag">Plats: osäker</span>{% endif %}{% endfor %}
             {% if t.ogranskad %}<span class="tag">Översättning: ogranskad</span>{% endif %}
             {% for b in t.bedomningar %}<span class="tag">{{ b.etikett }}</span>{% endfor %}
@@ -147,9 +149,9 @@
 
       {% if foregaende or nasta %}
       <nav class="bladdra" aria-label="Sidor i träfflistan">
-        <span>{% if foregaende %}<a href="{{ foregaende }}">← Föregående sida</a>{% endif %}</span>
+        <span>{% if foregaende %}<a href="{{ foregaende }}" rel="nofollow">← Föregående sida</a>{% endif %}</span>
         <span class="metadata">Sida {{ sida }} av {{ sidor|intcomma }}</span>
-        <span>{% if nasta %}<a href="{{ nasta }}">Nästa sida →</a>{% endif %}</span>
+        <span>{% if nasta %}<a href="{{ nasta }}" rel="nofollow">Nästa sida →</a>{% endif %}</span>
       </nav>
       {% endif %}
     </div>

@@ -24,6 +24,8 @@
     });
     var a = document.createElement("a");
     a.href = p.url;
+    // Länkar som avgränsar sökningen ska inte följas av sökrobotar
+    if (p.url.charAt(0) === "?") { a.rel = "nofollow"; }
     a.textContent = p.namn;
     var div = document.createElement("div");
     div.appendChild(a);
