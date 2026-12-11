@@ -7,7 +7,7 @@ versionerna [Semantic Versioning](https://semver.org/lang/sv/).
 
 ---
 
-## [Unreleased]
+## [1.11.3] — 2026-12-11
 
 ### Tillagt
 
