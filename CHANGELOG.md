@@ -19,6 +19,15 @@ versionerna [Semantic Versioning](https://semver.org/lang/sv/).
 - Söksidans filterlänkar (fasetter, tidslinje, platser, karta och bläddring) har
   `rel="nofollow"`, och en sida med sökresultat har `noindex, nofollow`. Robotar som följde
   varje kombination av år, plats och källsamling överbelastade söktjänsten.
+- Webbplatsen körs i gunicorn med trådar (två processer med åtta trådar var) i stället för två
+  enkeltrådade processer, så att en långsam sökning inte håller uppe källorna och registret.
+- nginx begränsar kända sökrobotar till en förfrågan per sekund per robot, och söksidan till fyra
+  samtidiga sökningar för besökare och en för robotarna tillsammans.
+- Säkerhetsuppdateringar installeras strax efter 03:00 svensk tid i stället för på morgonen, och
+  servern startas om direkt efteråt när en uppdatering kräver det, till exempel en ny kärna
+  (`deploy/apt-daily-upgrade-natt.conf`, `deploy/unattended-upgrades-fornmed.conf`).
+- `deploy/skicka_kod.sh` samlar webbplatsens statiska filer, så att ändrade skript och
+  stilmallar syns efter leveransen.
 
 ## [1.11.2] — 2026-11-12
 

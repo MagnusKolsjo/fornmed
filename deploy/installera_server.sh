@@ -176,6 +176,17 @@ systemctl restart fornmed-tjanst.service
 systemctl start fornmed-halsokontroll.timer fornmed-goaccess.timer
 
 # -----------------------------------------------------------------------------
+steg "Säkerhetsuppdateringar på natten"
+# -----------------------------------------------------------------------------
+# Uppdateringar, omstarter av tjänster och vid behov omstart av servern sker
+# strax efter 03:00 svensk tid i stället för på morgonen
+install -d -m 755 /etc/systemd/system/apt-daily-upgrade.timer.d
+install -m 644 "$KOD/deploy/apt-daily-upgrade-natt.conf" /etc/systemd/system/apt-daily-upgrade.timer.d/natt.conf
+install -m 644 "$KOD/deploy/unattended-upgrades-fornmed.conf" /etc/apt/apt.conf.d/52fornmed-omstart
+systemctl daemon-reload
+systemctl restart apt-daily-upgrade.timer
+
+# -----------------------------------------------------------------------------
 steg "SPARQL-ändpunkten (Oxigraph $OXIGRAPH_VERSION)"
 # -----------------------------------------------------------------------------
 # En körbar fil från Oxigraphs utgåvor på GitHub, kontrollerad mot

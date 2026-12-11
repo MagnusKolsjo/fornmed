@@ -171,7 +171,8 @@ version 16, i miljön eller i den lokala `.env`.
 
 Webbplatsens uppdateringslista och `/v1/leveranser` bygger på `fornmed.leverans`.
 
-Kod levereras med `git pull` i `/srv/fornmed/fornmed/` och omstart av tjänsten.
+Kod levereras med `deploy/skicka_kod.sh`, som skickar koden till `/srv/fornmed/fornmed/`,
+samlar webbplatsens statiska filer och startar om söktjänsten och webbplatsen.
 
 ## Data som bara finns på servern
 
@@ -239,6 +240,16 @@ körningar i följd skickas utskriften till `/fail`, så att larmet säger vad s
 fallerade. Kontrollen hos Healthchecks sätts till period 5 minuter och frist 15
 minuter. Under en databasinläsning görs ingenting.
 
+## Säkerhetsuppdateringar
+
+`unattended-upgrades` installerar säkerhetsuppdateringar strax efter 03:00
+svensk tid (`apt-daily-upgrade-natt.conf`). needrestart startar då om de tjänster
+som använder ett uppdaterat bibliotek. Kräver en uppdatering omstart av servern,
+oftast en ny kärna, startas servern om direkt efteråt
+(`unattended-upgrades-fornmed.conf`). Alla tjänster startar av sig själva;
+söktjänsten svarar efter ungefär en och en halv minut, vilket ryms inom
+Healthchecks frist.
+
 ## Hastighetsbegränsning
 
 | Zon | Gäller | Gräns |
@@ -247,6 +258,15 @@ minuter. Under en databasinläsning görs ingenting.
 | `api_per_ip` | `api.<domän>` | 10 begäranden/s, kö 30 |
 | `mcp_lasning` | `mcp.<domän>` | 10 begäranden/s, kö 20 |
 | `fornmed_sparql` | `<domän>/sparql`, `<domän>/sparql/` | 2 begäranden/s, kö 10 respektive 20 |
+| `fornmed_robot` | `<domän>`, per känd sökrobot (efter User-Agent) | 1 begäran/s, kö 20 |
+| `fornmed_sok` | `<domän>/sok`, alla besökare tillsammans | 4 samtidiga sökningar |
+| `fornmed_sok_robotar` | `<domän>/sok`, alla kända sökrobotar tillsammans | 1 samtidig sökning |
+
+Kända sökrobotar begränsas per robot och inte per adress, eftersom de hämtar från
+hundratals adresser. `robots.txt` stänger dessutom söksidans resultat för robotar,
+och filterlänkarna har `rel="nofollow"`. Webbplatsen körs i gunicorn med trådar
+(två processer med åtta trådar var), så att en långsam sökning inte håller uppe
+källorna och registret.
 
 Oxigraph avbryter dessutom en SPARQL-fråga efter 30 sekunder och får högst 2 GB
 minne och lägre CPU-vikt än söktjänsten.

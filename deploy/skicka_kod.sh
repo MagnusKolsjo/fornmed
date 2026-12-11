@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Skickar koden till servern och startar om söktjänsten och webbplatsen.
+# Skickar koden till servern, samlar webbplatsens statiska filer och startar
+# om söktjänsten och webbplatsen.
 #
 # Körs på utvecklingsdatorn, från den kodkatalog som ska ut (oftast
 # produktionsmappen). Allt som behövs i drift följer med: Python-modulerna,
@@ -34,6 +35,17 @@ rsync -az --delete \
     --exclude 'webb/staticfiles/' --exclude 'webb/media/' \
     "$KALLA/" "$SERVER:$MAL/"
 echo "Koden skickad till $SERVER:$MAL."
+
+# nginx levererar webbplatsens statiska filer (CSS, skript, kartor) ur en egen
+# katalog, så ändrade filer under webb/sidor/static/ måste samlas dit. Utan
+# --clear: gamla filer ligger kvar, så att en webbplats som ännu inte startats
+# om fortsätter hitta de filnamn den känner till. collectstatic skriver som
+# root till katalogen, som www-data bara läser.
+ssh "$SERVER" "[[ -x /srv/fornmed/webb-venv/bin/python ]] \
+    || { echo 'Webbplatsen är inte installerad än: inga statiska filer att samla.'; exit 0; }
+    sudo bash -c 'set -a; . $MAL/webb/.env; set +a; \
+        /srv/fornmed/webb-venv/bin/python $MAL/webb/manage.py collectstatic --noinput -v 0' \
+        && echo 'Webbplatsens statiska filer samlade.'"
 
 if [[ $OMSTART == ja ]]; then
     ssh "$SERVER" "systemctl list-unit-files fornmed-tjanst.service >/dev/null 2>&1 \
